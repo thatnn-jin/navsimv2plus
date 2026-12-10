@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAVSIMv2+: When Does LiDAR Help End-to-End Driving?</title>
+<meta name="description" content="NAVSIM v2+ adds validated synthetic LiDAR to navhard stage 2 and synthetic-night versions of navtest and navhard, and measures when LiDAR helps end-to-end planners. FuseDrive, a camera+LiDAR planner, has the highest navtest score averaged over day and synthetic night.">
+<meta property="og:title" content="NAVSIMv2+: When Does LiDAR Help End-to-End Driving?">
+<meta property="og:description" content="Synthetic LiDAR and synthetic night for NAVSIM v2, paired camera-only vs. camera+LiDAR planners, and FuseDrive.">
+<meta property="og:image" content="static/img/teaser.png">
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+<header class="hero">
+  <h1>NAVSIMv2+: When Does LiDAR Help End-to-End Driving?</h1>
+  <p class="authors">
+    <span>Youngwan Jin<sup>1</sup></span>
+    <span>Junyong Lee<sup>2</sup></span>
+    <span>Daehan Kim<sup>1</sup></span>
+    <span>Seokhyeon Yoon<sup>1</sup></span>
+    <span>Yagiz Nalcakan<sup>2</sup></span>
+  </p>
+  <p class="affil"><span><sup>1</sup>Hyundai Rotem, Korea</span><span><sup>2</sup>Yonsei University, Korea</span></p>
+  <nav class="links">
+    <a class="btn disabled" aria-disabled="true">Paper (coming soon)</a>
+    <a class="btn disabled" aria-disabled="true">Code (coming soon)</a>
+    <a class="btn disabled" aria-disabled="true">Dataset (coming soon)</a>
+  </nav>
+</header>
+
+<main>
+<figure class="wide">
+  <img src="static/img/teaser.png" alt="Overview of NAVSIM v2+: stage-2 scenes of navhard get synthetic LiDAR and synthetic night; paired evaluation of planners with and without LiDAR; day and synthetic-night PDMS of FuseDrive and other planners on navtest.">
+  <figcaption><b>NAVSIM v2+.</b> (a) <b>1</b>: the stage-2 scenes of NAVSIM v2 (navhard) have rendered cameras but no LiDAR.
+  <b>2</b>: we add synthetic LiDAR to these scenes, together with synthetic-night scenes, and call the result NAVSIM v2+.
+  <b>3</b>: paired evaluation of the same planner with and without LiDAR: scenes failing drivable-area compliance (DAC) by day and at synthetic night.
+  (b) Day and synthetic-night PDMS of our planner FuseDrive (Ours) and the other evaluated planners on navtest.</figcaption>
+</figure>
+
+<section>
+  <h2>Abstract</h2>
+  <p>NAVSIM and NAVSIM v2 have made end-to-end (E2E) planning research comparable and reproducible at scale, and they continue to accelerate it. E2E planners on these benchmarks are mostly camera-only, yet many works exploit the advantages of LiDAR to improve performance. Two conditions are still outside the scope of these benchmarks: navhard, the hardest protocol of NAVSIM v2, renders only cameras, and navtest contains only daytime driving, so the value of LiDAR has never been measured where it should matter. Building on them, we introduce NAVSIM v2+, which provides validated synthetic LiDAR for navhard and synthetic-night versions of navtest and navhard, a condition that is hard for cameras. With paired camera-only and camera+LiDAR planners, we show that adding LiDAR improves performance when the architecture uses it. The gain comes from more precise far-range road boundaries, which reduce drivable-area failures. Under synthetic night, the camera-only planner of each pair degrades more than its camera+LiDAR counterpart. Based on these findings, we present FuseDrive, a state-of-the-art fusion-based planner. FuseDrive achieves the best navtest scores averaged over day and synthetic night and is comparable to the best methods by day. The code and dataset will be released upon publication.</p>
+</section>
+
+<section>
+  <h2>NAVSIM v2+</h2>
+  <p>NAVSIM v2+ builds directly on NAVSIM v2: it keeps its scenes, annotations, metrics and two-stage protocol unchanged and adds two sensor conditions, LiDAR for the second stage of navhard and synthetic night.</p>
+
+  <h3>Synthetic LiDAR for navhard stage 2</h3>
+  <p>NAVSIM v2 renders the cameras of its stage-2 scenes without LiDAR, so LiDAR-based planners cannot be evaluated in the second stage. We reconstruct every navhard test segment from the recorded camera and LiDAR logs (225 segments) and render synthetic LiDAR sweeps at the stage-2 ego poses (13,655 sweeps). nuPlan releases only the merged point cloud of its five LiDARs, so we estimate the five sensor origins from the data and model each sensor separately. Rendered sweeps are stored in the format of the recorded point cloud, so existing planners read them without changes.</p>
+  <figure>
+    <img src="static/img/lidar.jpg" alt="Held-out navhard sweeps: front camera, real LiDAR, synthetic LiDAR and the error of the synthetic points." loading="lazy">
+    <figcaption>Synthetic vs. real LiDAR on held-out navhard sweeps with low error. Columns, left to right: front camera, real LiDAR, synthetic LiDAR, and the error of the synthetic points.</figcaption>
+  </figure>
+
+  <h3>Synthetic night for navtest and navhard</h3>
+  <p>navtest and navhard contain only daytime driving. We convert the three front cameras and the rear camera of the current frame to night with Cosmos-Transfer2.5, a pre-trained generative model that follows an edge map of the day image, without fine-tuning. The side cameras, the past frames, the LiDAR and all annotations are unchanged, so the scenes and the scoring are those of the day benchmark.</p>
+  <figure>
+    <img src="static/img/night.jpg" alt="Day images of navtest and their synthetic-night versions." loading="lazy">
+    <figcaption>Synthetic night on navtest: original day images (left) and synthetic night (right).</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>When does LiDAR help?</h2>
+  <p>Each pair differs only in the LiDAR input: TransFuser (C+L) is compared with Latent TransFuser (LTF, C), and DiffusionDrive with its camera-only variant. By day, the benefit depends on whether the architecture uses its LiDAR input. Under synthetic night, both pairs gain, and more than by day, because the camera-only planner of each pair loses more from day to synthetic night.</p>
+  <figure>
+    <img src="static/img/table_paired.png" alt="Table: camera-only and camera+LiDAR planner pairs in day and synthetic night on navtest and navhard." loading="lazy">
+    <figcaption>Camera-only (C) vs. camera+LiDAR (C+L) planners in day and synthetic night. Each pair differs only in the LiDAR input. S1 / S2: stage-wise EPDMS of navhard.</figcaption>
+  </figure>
+  <p>Most of the daytime gain is drivable-area compliance. The gain is largest where the road leaves little room, and it comes from the far road boundary: next to the vehicle, C and C+L locate the boundary similarly well; far ahead, C+L is more precise (0.37 m less error at 28&ndash;32 m). With a more precise far boundary, C+L fails drivable-area compliance in 25% fewer scenes than C.</p>
+  <figure class="wide">
+    <img src="static/img/mechanism.png" alt="Charts for DiffusionDrive C and C+L on navtest: EPDMS gain by road-edge clearance, road-boundary error against distance, and scenes failing drivable-area compliance." loading="lazy">
+    <figcaption>DiffusionDrive with camera only (C) and with camera+LiDAR (C+L) on navtest. (a) EPDMS gain of C+L by road-edge clearance of the reference path. (b) Road-boundary error in the BEV map against distance. (c) Scenes failing drivable-area compliance (DAC).</figcaption>
+  </figure>
+  <figure class="narrow">
+    <img src="static/img/navhard_case.jpg" alt="A navhard stage-2 scene where the road narrows, with the synthetic camera and a BEV view with synthetic LiDAR and the trajectories of DiffusionDrive C and C+L." loading="lazy">
+    <figcaption>A navhard stage-2 scene where the road narrows. Top: synthetic camera. Bottom: BEV with our synthetic LiDAR and the trajectories of DiffusionDrive (C, C+L).</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>FuseDrive</h2>
+  <p>Building on these findings, FuseDrive is a camera+LiDAR planner that trains its candidate-selection module directly on the planning metric. Averaged over day and synthetic night on navtest, FuseDrive achieves the highest PDMS and EPDMS among all evaluated planners, and it ranks first under synthetic night.</p>
+  <figure class="wide">
+    <img src="static/img/architecture.png" alt="FuseDrive architecture: fused camera and LiDAR BEV, a proposal decoder for candidate trajectories, and a critic that selects the plan." loading="lazy">
+    <figcaption>FuseDrive architecture. A proposal decoder outputs candidate trajectories from the fused camera and LiDAR BEV, and a critic selects the plan. Orange: used only in training.</figcaption>
+  </figure>
+  <figure class="wide">
+    <img src="static/img/table_sota.png" alt="Table: comparison of FuseDrive (Ours) with camera-only and camera+LiDAR planners in day and synthetic night on navtest and navhard." loading="lazy">
+    <figcaption>Comparison with the state of the art in day and synthetic night. Ours: FuseDrive. Best in bold, second best underlined. Gray (&dagger;): trained with additional SimScale synthetic data, not ranked. S1 / S2: stage-wise EPDMS of navhard. Mean: average of day and synthetic night.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>BibTeX</h2>
+  <pre class="bibtex"><code>@article{jin2026navsimv2plus,
+  title   = {{NAVSIMv2+}: When Does {LiDAR} Help End-to-End Driving?},
+  author  = {Jin, Youngwan and Lee, Junyong and Kim, Daehan and Yoon, Seokhyeon and Nalcakan, Yagiz},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+</section>
+</main>
+
+<footer>
+  <p>NAVSIM v2+ builds on <a href="https://github.com/autonomousvision/navsim">NAVSIM</a>.</p>
+</footer>
+</body>
+</html>

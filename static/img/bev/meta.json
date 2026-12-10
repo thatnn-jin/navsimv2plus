@@ -1,0 +1,82 @@
+[
+ {
+  "token": "af682242313853cb",
+  "split": "navtest",
+  "log": "2021.09.29.18.19.40_veh-28_00438_00833",
+  "human": true,
+  "c": {
+   "poses_off_road": 2,
+   "first_off_road_pose": 7,
+   "sub_diff": 0.0
+  },
+  "cl": {
+   "poses_off_road": 0,
+   "first_off_road_pose": null,
+   "sub_diff": 0.0
+  },
+  "camera_px": [
+   256,
+   1024
+  ]
+ },
+ {
+  "token": "68df055f82485e95",
+  "split": "navtest",
+  "log": "2021.09.29.19.02.14_veh-28_00540_00917",
+  "human": true,
+  "c": {
+   "poses_off_road": 3,
+   "first_off_road_pose": 6,
+   "sub_diff": 0.0
+  },
+  "cl": {
+   "poses_off_road": 0,
+   "first_off_road_pose": null,
+   "sub_diff": 0.0
+  },
+  "camera_px": [
+   256,
+   1024
+  ]
+ },
+ {
+  "token": "02b412777e6ce82cd",
+  "split": "navhard_S2",
+  "log": "2021.09.16.19.27.01_veh-45_01749_03230",
+  "human": false,
+  "c": {
+   "poses_off_road": 0,
+   "first_off_road_pose": null,
+   "sub_diff": 0.0
+  },
+  "cl": {
+   "poses_off_road": 0,
+   "first_off_road_pose": null,
+   "sub_diff": 0.0
+  },
+  "camera_px": [
+   256,
+   1024
+  ]
+ },
+ {
+  "token": "5de1e274bd9229940",
+  "split": "navhard_S2",
+  "log": "2021.08.30.16.16.44_veh-40_01099_01351",
+  "human": false,
+  "c": {
+   "poses_off_road": 0,
+   "first_off_road_pose": null,
+   "sub_diff": 0.0
+  },
+  "cl": {
+   "poses_off_road": 0,
+   "first_off_road_pose": null,
+   "sub_diff": 0.0
+  },
+  "camera_px": [
+   256,
+   1024
+  ]
+ }
+]

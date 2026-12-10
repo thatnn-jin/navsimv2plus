@@ -1,0 +1,44 @@
+{
+ "frames": [
+  {
+   "segment": "s158_veh-28_01268_01685",
+   "frame": "45_e0f5d41692b15d9f",
+   "rank": 1,
+   "point_error_m": 0.06309435756124185,
+   "fscore": 0.938318393873657,
+   "n_real": 100059,
+   "n_syn": 99345
+  },
+  {
+   "segment": "s053_veh-40_00779_01088",
+   "frame": "15_ac7bd595b9a3544c",
+   "rank": 2,
+   "point_error_m": 0.06767079617879426,
+   "fscore": 0.9167950276209583,
+   "n_real": 96361,
+   "n_syn": 93638
+  },
+  {
+   "segment": "s018_veh-35_00257_00492",
+   "frame": "15_962deb8ccdaf50e3",
+   "rank": 4,
+   "point_error_m": 0.07461973741406468,
+   "fscore": 0.8992808218225384,
+   "n_real": 94042,
+   "n_syn": 90599
+  },
+  {
+   "segment": "s162_veh-28_00273_00514",
+   "frame": "45_188fefcf36705603",
+   "rank": 5,
+   "point_error_m": 0.07539496873256268,
+   "fscore": 0.9179258381444887,
+   "n_real": 93364,
+   "n_syn": 92457
+  }
+ ],
+ "range_m": 30.0,
+ "cap_m": 0.5,
+ "all_frames": 450,
+ "median_point_error_m": 0.1204084190839334
+}

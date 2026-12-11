@@ -253,3 +253,8 @@ footer { text-align: center; color: var(--ink-3); font-size: 0.84rem; padding: 1
 .case-list .inp { color: var(--ink-3); font-size: 0.76rem; }
 @media (max-width: 900px) { .case-body { grid-template-columns: 1fr; } }
 .case-cam .tag, .case-bev .tag { position: absolute; top: 10px; left: 10px; bottom: auto; font: 600 0.7rem/1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgba(13, 20, 36, 0.72); padding: 6px 9px; border-radius: 6px; }
+.case-why { margin: 10px 0 0; font-size: 0.88rem; color: var(--ink-2); min-height: 2.6em; }
+.case-why b { color: var(--ink); }
+.case-why .x { color: #d0213b; }
+.case-cam .tag.cmd { left: auto; right: 10px; background: #fff; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: 0.82rem; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.case-why .sim { display: block; margin-top: 4px; font-size: 0.8rem; color: var(--ink-3); }

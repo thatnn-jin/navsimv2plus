@@ -294,7 +294,13 @@
   // ---------- scene gallery: others fail, FuseDrive passes (static/img/cases, tools/make_fd_cases.py) ----------
   const SPLIT = { day: "navtest, day", night: "navtest, synthetic night", s2: "navhard stage 2, day" };
   const CITY = { "us-ma-boston": "Boston", "sg-one-north": "Singapore", "us-pa-pittsburgh-hazelwood": "Pittsburgh", "us-nv-las-vegas-strip": "Las Vegas" };
-  const OTHER = "#8f9aa8";
+  const OTHER = "#8f9aa8", FAIL = "#d0213b";
+  const flat = (a) => a.flat ? a.flat() : [].concat(...a);
+  const center = (pts) => [pts.reduce((s, q) => s + q[0], 0) / pts.length, pts.reduce((s, q) => s + q[1], 0) / pts.length];
+  const firstFail = (p) => {  // earliest failure of a planner: its footprint in the BEV and the camera, and the time
+    const f = [p.nc && { t: p.nc.t, bev: p.nc.ego, cam: p.nc.ego_cam }, p.dac && { t: p.dac.t, bev: p.dac.first, cam: p.dac.first_cam }].filter(Boolean);
+    return f.sort((a, b) => a.t - b.t)[0];
+  };
   fetch("static/img/cases/cases.json").then((r) => r.json()).then((cases) => {
     let ci = 0, hot = null;
     const lab = (c) => (c.split === "night" ? "Night" : c.split === "s2" ? "navhard S2" : "Day") + " · " + (CITY[c.city] || c.city);
@@ -305,12 +311,14 @@
         svg.innerHTML = "";
         if (v === "cam") svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
         else {  // zoom to the paths: square window around every path and the ego, 4 m margin, at least 30 m wide
-          const pts = c.planners.flatMap((p) => p.bev).concat(c.human || [], [[w / 2, h - 120]]);
+          const pts = c.planners.flatMap((p) => p.bev.concat(p.nc ? p.nc.ego.concat(p.nc.agent || []) : [], p.dac ? flat(p.dac.steps) : []))
+            .concat(c.human || [], [[w / 2, h - 120]]);
           const us = pts.map((q) => q[0]), vs = pts.map((q) => q[1]), m = 80;
           let u0 = Math.min(...us) - m, u1 = Math.max(...us) + m, v0 = Math.min(...vs) - m, v1 = Math.max(...vs) + m + 40;
           const side = Math.min(Math.max(u1 - u0, v1 - v0, 600), w), cu = (u0 + u1) / 2, cv = (v0 + v1) / 2;
-          const x0 = Math.min(Math.max(cu - side / 2, 0), w - side), y0 = Math.min(Math.max(cv - side / 2, 0), h - side);
+          const x0 = Math.min(Math.max(cu - side / 2, 0), w - side), y0 = Math.min(cv - side / 2, h - side);
           svg.setAttribute("viewBox", `${x0} ${y0} ${side} ${side}`);
+          el("rect", { x: x0, y: y0, width: side, height: side, fill: "#f7f5f0" }, svg);
           el("image", { href: "static/img/cases/" + c.id + "_bev.png", x: 0, y: 0, width: w, height: h }, svg);
         }
         if (v === "bev" && c.human) el("polyline", { points: c.human.map((p) => p.join(",")).join(" "), fill: "none", stroke: "#17212a", "stroke-width": 2, "stroke-dasharray": "6 5", opacity: 0.7, "vector-effect": "non-scaling-stroke" }, svg);
@@ -326,25 +334,67 @@
             el("polyline", { points: p.bev.map((q) => q.join(",")).join(" "), fill: "none", stroke, "stroke-width": sw, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: op, "vector-effect": "non-scaling-stroke" }, svg);
           }
         });
+        // what the scorer flags: × at each failure when nothing is selected; for the selected planner its simulated footprints and the failure itself
+        const vb = svg.getAttribute("viewBox").split(" ").map(Number), u = vb[2] / 100;  // 1 % of the visible width
+        const poly = (pts, a) => pts && pts.length > 2 && el("polygon", Object.assign({ points: pts.map((q) => q.join(",")).join(" "), "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" }, a), svg);
+        const label = (xy, txt) => el("text", { x: Math.min(Math.max(xy[0] + 2.2 * u, vb[0] + u), vb[0] + vb[2] - u), y: Math.min(Math.max(xy[1] - 1.6 * u, vb[1] + 6 * u), vb[1] + vb[3] - u),
+          "text-anchor": xy[0] + 2.2 * u > vb[0] + vb[2] * 0.7 ? "end" : "start", "font-size": 2.6 * u, "font-weight": 700, fill: FAIL, stroke: "#fff", "stroke-width": 0.6 * u, "paint-order": "stroke", "stroke-linejoin": "round" }, svg, txt);
+        const cross = (xy, r) => [[-1, -1, 1, 1], [-1, 1, 1, -1]].forEach((d) => el("line", { x1: xy[0] + d[0] * r, y1: xy[1] + d[1] * r, x2: xy[0] + d[2] * r, y2: xy[1] + d[3] * r, stroke: FAIL, "stroke-width": 3, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" }, svg));
+        const hp = c.planners.find((p) => p.key === hot), cam = v === "cam";
+        if (!hp) {
+          c.planners.forEach((p) => { const f = firstFail(p), pts = f && (cam ? f.cam : f.bev); if (pts && pts.length > 2) cross(center(pts), 1.1 * u); });
+        } else {
+          if (!cam) hp.fps.forEach((f) => poly(f, { fill: "none", stroke: "#17212a", "stroke-width": 1, "stroke-opacity": 0.55 }));
+          if (hp.dac) {
+            (cam ? hp.dac.steps_cam : hp.dac.steps).forEach((f) => poly(f, { fill: FAIL, "fill-opacity": 0.1, stroke: FAIL, "stroke-width": 1.5 }));
+            const f0 = cam ? hp.dac.first_cam : hp.dac.first;
+            poly(f0, { fill: FAIL, "fill-opacity": 0.3, stroke: FAIL, "stroke-width": 2.5 });
+            if (!cam) hp.dac.corners.forEach((q) => el("circle", { cx: q[0], cy: q[1], r: 1.3 * u, fill: FAIL, stroke: "#fff", "stroke-width": 1.5, "vector-effect": "non-scaling-stroke" }, svg));
+            if (f0 && f0.length > 2) label(center(f0), `off road ${hp.dac.t} s`);
+          }
+          if (hp.nc) {
+            poly(cam ? hp.nc.agent_cam : hp.nc.agent, { fill: FAIL, "fill-opacity": 0.15, stroke: FAIL, "stroke-width": 3, "stroke-dasharray": "7 4" });
+            const e0 = cam ? hp.nc.ego_cam : hp.nc.ego;
+            poly(e0, { fill: FAIL, "fill-opacity": 0.4, stroke: FAIL, "stroke-width": 2.5 });
+            if (e0 && e0.length > 2) label(center(e0), `collision ${hp.nc.t} s`);
+          }
+        }
       });
       [...$("case-list").children].forEach((li) => li.classList.toggle("on", li.dataset.key === hot));
+      const hp = c.planners.find((p) => p.key === hot), why = $("case-why");
+      if (!hp) why.innerHTML = "<b class=\"x\">×</b> marks where the official scorer flags each planner. Hover or tap a planner to see why.";
+      else if (!hp.nc && !hp.dac) why.innerHTML = `<b>${hp.name}</b>: every simulated footprint (outlines, one per 0.5 s) stays on the map's drivable area and clear of the other agents where they are at that moment (the boxes show them now; they move).`;
+      else why.innerHTML = `<b>${hp.name}</b>: ` + [
+        hp.nc && `<b>collision at ${hp.nc.t} s</b>: ` + ({
+          STOPPED_TRACK_COLLISION: "it drives into a vehicle that has (almost) stopped, without braking",
+          ACTIVE_FRONT_COLLISION: "the front of the vehicle runs into the agent",
+          ACTIVE_LATERAL_COLLISION: "side contact while it straddles two lanes, which the scorer counts as its fault",
+        }[hp.nc.type] || "the vehicle body meets the agent") + `. Red: the body; dashed red: that agent where it will be at ${hp.nc.t} s, not where it is now`,
+        hp.dac && `<b>leaves the drivable area at ${hp.dac.t} s</b>: one corner of the body (red dot) is outside the drivable area of the HD map (darker shading in the bird's-eye view); ` +
+          "pavement the map does not mark as drivable counts as off-road. Red: the first step off it and every 0.5 s after that is still off",
+      ].filter(Boolean).join("; ") + ".";
+      why.innerHTML += " <span class=\"sim\">Why a path that looks fine can fail: the line shows neither the vehicle body nor the speed. The official scorer drives a vehicle model " +
+        "(LQR controller, kinematic bicycle) along it at the planned timing and checks the whole body (5.2 m × 2.3 m) every 0.1 s against the map's drivable area and the other agents where they are at that moment.</span>";
     }
     function draw() {
       const c = cases[ci], b = "static/img/cases/" + c.id;
       $("case-cam").src = b + "_cam.jpg";
+      $("case-cmd").textContent = "Command: " + { left: "turn left", straight: "go straight", right: "turn right", unknown: "none" }[c.command];
       $("case-cam-tag").textContent = c.split === "night" ? "Front camera, synthetic night" : c.split === "s2" ? "Front camera, rendered stage-2 view" : "Front camera";
       const ul = $("case-list"); ul.innerHTML = "";
       c.planners.forEach((p) => {
         const li = document.createElement("li"); li.dataset.key = p.key; li.tabIndex = 0;
         li.innerHTML = `<i style="background:${p.ours ? COL.ours : OTHER}"></i><span>${p.ours ? "<b>" + p.name + "</b>" : p.name}</span><span class="inp">${p.input}</span>` +
-          (p.fail ? `<span class="st bad">✗ ${p.fail}</span>` : `<span class="st ok">✓ passes</span>`);
+          (p.fail ? `<span class="st bad">✗ ` + [p.nc && `NC ${p.nc.t} s`, p.dac && `DAC ${p.dac.t} s`].filter(Boolean).sort((a, b) => parseFloat(a.split(" ")[1]) - parseFloat(b.split(" ")[1])).join(" · ") + `</span>` : `<span class="st ok">✓ passes</span>`);
         const on = () => { hot = p.key; paint(); }, off = () => { hot = null; paint(); };
         li.addEventListener("mouseenter", on); li.addEventListener("mouseleave", off); li.addEventListener("focus", on); li.addEventListener("blur", off);
         ul.appendChild(li);
       });
-      $("case-note").textContent = `${SPLIT[c.split]}, scene ${c.token}. ✗: the official NAVSIM scorer marks a collision (NC) or leaving the drivable area (DAC) for that planner. ` +
+      $("case-note").textContent = `${SPLIT[c.split]}, scene ${c.token}. Command: the NAVSIM driving command (left / straight / right) that every planner receives with the sensors. ✗: the official NAVSIM scorer marks a collision (NC) or leaving the drivable area (DAC) for that planner. ` +
         (c.split === "s2" ? "Bird's-eye view with our synthetic LiDAR; " : "Bird's-eye view with the recorded LiDAR; ") +
-        "map and boxes at the current frame" + (c.human ? ", dashed: human driver." : ".") + " Bands on the camera: vehicle width on the ground.";
+        "darker shading: drivable area of the HD map; map and boxes at the current frame" + (c.human ? ", dashed: human driver." : ".") + " Bands on the camera: vehicle width (2.3 m) on the ground along the rear-axle path. ✗ times: when the scorer first flags each check. " +
+        "Footprints, collisions and off-road steps are those of the official scorer re-run on the same trajectories (" +
+        (c.split === "s2" ? "reactive agents, as the navhard scorer" : "recorded agents, as the navtest scorer") + "); its NC and DAC match the score files.";
       paint();
     }
     tabs($("case-tabs"), cases.map(lab), ci, (i) => { ci = i; hot = null; draw(); });

@@ -263,3 +263,5 @@ footer { text-align: center; color: var(--ink-3); font-size: 0.84rem; padding: 1
 .topnav .brand { display: inline-flex; align-items: center; }
 .topnav .brand img { height: 36px; width: auto; display: block; }
 @media (max-width: 700px) { .topnav .brand img { height: 28px; } }
+a.chip { text-decoration: none; transition: border-color .15s, color .15s; }
+a.chip:hover, a.chip:focus-visible { color: var(--ink); border-color: var(--ink-3); }

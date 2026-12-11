@@ -17,7 +17,8 @@
   "camera_px": [
    256,
    1024
-  ]
+  ],
+  "command": "left"
  },
  {
   "token": "68df055f82485e95",
@@ -37,7 +38,8 @@
   "camera_px": [
    256,
    1024
-  ]
+  ],
+  "command": "left"
  },
  {
   "token": "02b412777e6ce82cd",
@@ -57,7 +59,8 @@
   "camera_px": [
    256,
    1024
-  ]
+  ],
+  "command": null
  },
  {
   "token": "5de1e274bd9229940",
@@ -77,6 +80,7 @@
   "camera_px": [
    256,
    1024
-  ]
+  ],
+  "command": null
  }
 ]

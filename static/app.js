@@ -228,6 +228,7 @@
     function drawBev() {
       const t = BEV[bs].id, p = "static/img/bev/" + t + "_";
       $("bev-cam").src = p + "camera.jpg"; $("bev-lidar").src = p + "lidar.png"; $("bev-c").src = p + "c.png"; $("bev-cl").src = p + "cl.png";
+      $("bev-cmd").textContent = "Command: " + { left: "turn left", straight: "go straight", right: "turn right", unknown: "none" }[M[t].command];
       $("bev-c-note").textContent = offNote(M[t].c.first_off_road_pose); $("bev-cl-note").textContent = offNote(M[t].cl.first_off_road_pose);
     }
     tabs($("bev-tabs"), BEV.map((b) => b.name), bs, (i) => { bs = i; drawBev(); });

@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NAVSIMv2+: When Does LiDAR Help End-to-End Driving?</title>
+<link rel="icon" type="image/png" href="static/img/favicon-64.png">
+<link rel="apple-touch-icon" href="static/img/apple-touch-icon.png">
 <meta name="description" content="NAVSIM v2+ adds validated synthetic LiDAR to navhard stage 2 and synthetic-night versions of navtest and navhard, and measures when LiDAR helps end-to-end planners. FuseDrive, a camera+LiDAR planner, has the highest navtest score averaged over day and synthetic night.">
 <meta property="og:title" content="NAVSIMv2+: When Does LiDAR Help End-to-End Driving?">
 <meta property="og:description" content="Synthetic LiDAR and synthetic night for NAVSIM v2, paired camera-only vs. camera+LiDAR planners, and FuseDrive.">
@@ -16,7 +18,7 @@
 <body>
 
 <nav class="topnav" aria-label="Sections">
-  <a class="brand" href="#top">NAVSIM v2<span class="amber">+</span></a>
+  <a class="brand" href="#top"><img src="static/img/logo.png" alt="NAVSIM v2+" width="211" height="36"></a>
   <div class="navlinks">
     <a href="#built">Benchmark</a>
     <a href="#lidar">LiDAR</a>
@@ -166,7 +168,7 @@
       <h4 class="inside-title">Inside DiffusionDrive: the road map it predicts, with and without LiDAR</h4>
       <div class="seg" role="tablist" aria-label="Scene" id="bev-tabs"></div>
     </div>
-    <figure class="bev-cam"><img id="bev-cam" alt="Front-left, front and front-right camera of the navtest scene"></figure>
+    <figure class="bev-cam"><img id="bev-cam" alt="Front-left, front and front-right camera of the navtest scene"><span class="cmd" id="bev-cmd"></span></figure>
     <div class="bev-row">
       <figure><img id="bev-lidar" alt="LiDAR input of DiffusionDrive C+L, bird's-eye view"><figcaption><b>LiDAR input</b> (C+L only)</figcaption></figure>
       <figure><img id="bev-c" alt="Drivable area predicted by DiffusionDrive C, true road edge and its trajectory"><figcaption><b>DiffusionDrive C</b>: <span id="bev-c-note"></span></figcaption></figure>
@@ -179,7 +181,7 @@
       <span><i class="box"></i>Vehicle footprint every 0.5 s</span>
       <span><i class="box red"></i>Footprint off the road</span>
     </div>
-    <p class="note">Bird's-eye view, 32 m ahead and 20 m to each side; forward is up. Same scene, same planner architecture and training data; only the LiDAR input differs.</p>
+    <p class="note">Bird's-eye view, 32 m ahead and 20 m to each side; forward is up. Same scene, same planner architecture and training data; only the LiDAR input differs. Command: the NAVSIM driving command both receive.</p>
   </div>
   <figure class="panel mid">
     <img src="static/img/navhard_case.jpg" alt="A navhard stage-2 scene where the road narrows, with the synthetic camera and a BEV view with synthetic LiDAR and the trajectories of DiffusionDrive C and C+L." loading="lazy">

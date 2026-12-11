@@ -405,9 +405,9 @@
   // ---------- abstract, BibTeX, nav ----------
   const abBtn = $("abstract-toggle"), ab = $("abstract");
   abBtn.addEventListener("click", () => { ab.hidden = !ab.hidden; abBtn.setAttribute("aria-expanded", !ab.hidden); });
-  $("copy-bib").addEventListener("click", (e) => {
-    navigator.clipboard.writeText($("bib-text").textContent).then(() => { e.target.textContent = "Copied"; setTimeout(() => (e.target.textContent = "Copy"), 1500); });
-  });
+  document.querySelectorAll(".bib .copy").forEach((btn) => btn.addEventListener("click", () => {
+    navigator.clipboard.writeText(btn.parentElement.querySelector("code").textContent).then(() => { btn.textContent = "Copied"; setTimeout(() => (btn.textContent = "Copy"), 1500); });
+  }));
   const nav = document.querySelector(".topnav");
   addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 10), { passive: true });
   const links = [...document.querySelectorAll(".navlinks a")];

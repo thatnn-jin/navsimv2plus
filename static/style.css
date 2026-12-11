@@ -265,3 +265,12 @@ footer { text-align: center; color: var(--ink-3); font-size: 0.84rem; padding: 1
 @media (max-width: 700px) { .topnav .brand img { height: 28px; } }
 a.chip { text-decoration: none; transition: border-color .15s, color .15s; }
 a.chip:hover, a.chip:focus-visible { color: var(--ink); border-color: var(--ink-3); }
+.bib-also { margin: 22px 0 10px; }
+.reflinks { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 18px 0 16px; }
+.reflinks a { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; transition: border-color .15s; }
+.reflinks a:hover, .reflinks a:focus-visible { border-color: var(--ink-3); }
+.reflinks b { font-size: 0.95rem; }
+.reflinks span { font-size: 0.8rem; color: var(--ink-3); }
+.ack-text { color: var(--ink-2); font-size: 0.92rem; line-height: 1.65; }
+footer p + p { margin-top: 6px; }
+footer p { max-width: 900px; margin-left: auto; margin-right: auto; }

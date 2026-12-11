@@ -27,6 +27,7 @@
     <a href="#fusedrive">FuseDrive</a>
     <a href="#results">Results</a>
     <a href="#bibtex">BibTeX</a>
+    <a href="#ack">NAVSIM</a>
   </div>
 </nav>
 
@@ -243,12 +244,52 @@
   year    = {2026}
 }</code></pre>
   </div>
+  <p class="intro bib-also">NAVSIM v2+ is built on NAVSIM. If you use it, please also cite NAVSIM and NAVSIM v2:</p>
+  <div class="bib">
+    <button class="copy" type="button">Copy</button>
+<pre><code>@inproceedings{Dauner2024NEURIPS,
+  title     = {NAVSIM: Data-Driven Non-Reactive Autonomous Vehicle Simulation and Benchmarking},
+  author    = {Daniel Dauner and Marcel Hallgarten and Tianyu Li and Xinshuo Weng and Zhiyu Huang and
+               Zetong Yang and Hongyang Li and Igor Gilitschenski and Boris Ivanovic and Marco Pavone and
+               Andreas Geiger and Kashyap Chitta},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2024}
+}
+
+@inproceedings{Cao2025CORL,
+  title     = {Pseudo-Simulation for Autonomous Driving},
+  author    = {Wei Cao and Marcel Hallgarten and Tianyu Li and Daniel Dauner and Xunjiang Gu and
+               Caojun Wang and Yakov Miron and Marco Aiello and Hongyang Li and Igor Gilitschenski and
+               Boris Ivanovic and Marco Pavone and Andreas Geiger and Kashyap Chitta},
+  booktitle = {Conference on Robot Learning (CoRL)},
+  year      = {2025}
+}</code></pre>
+  </div>
+</section>
+
+<section class="wrap" id="ack">
+  <p class="kicker">Acknowledgements</p>
+  <h2>Built on NAVSIM</h2>
+  <p class="intro">NAVSIM v2+ keeps the scenes, annotations, metrics and two-stage protocol of NAVSIM v2 and only adds sensor conditions. We thank the NAVSIM authors for the benchmark, the code and the public leaderboards that made this work possible.</p>
+  <div class="reflinks">
+    <a href="https://arxiv.org/abs/2406.15349" target="_blank" rel="noopener"><b>NAVSIM</b><span>Paper · NeurIPS 2024</span></a>
+    <a href="https://arxiv.org/abs/2506.04218" target="_blank" rel="noopener"><b>NAVSIM v2</b><span>Paper · CoRL 2025</span></a>
+    <a href="https://github.com/autonomousvision/navsim" target="_blank" rel="noopener"><b>NAVSIM code</b><span>GitHub</span></a>
+    <a href="https://huggingface.co/spaces/AGC2024-P/e2e-driving-navtest" target="_blank" rel="noopener"><b>Leaderboard v1</b><span>navtest · Hugging Face</span></a>
+    <a href="https://huggingface.co/spaces/AGC2025/e2e-driving-navhard" target="_blank" rel="noopener"><b>Leaderboard v2</b><span>navhard · Hugging Face</span></a>
+  </div>
+  <p class="ack-text">We also thank the authors of <a href="https://www.nuscenes.org/nuplan" target="_blank" rel="noopener">nuPlan</a> and <a href="https://github.com/OpenDriveLab/OpenScene" target="_blank" rel="noopener">OpenScene</a> for the data;
+    <a href="https://github.com/nvidia-cosmos/cosmos-transfer2.5" target="_blank" rel="noopener">Cosmos-Transfer2.5</a> (NVIDIA), which we use for the night conversion;
+    <a href="https://github.com/carlinds/splatad" target="_blank" rel="noopener">SplatAD</a> and <a href="https://github.com/OpenDriveLab/MTGS" target="_blank" rel="noopener">MTGS</a> whose released code we compare against for synthetic LiDAR;
+    and the authors of ZTRS, GTRS-Dense, SparseDriveV2, DrivoR, FPD-Drive, TransFuser, LTF and DiffusionDrive for releasing their code and checkpoints.</p>
 </section>
 </main>
 
 <div class="dusk" aria-hidden="true"></div>
 <footer>
   <p>NAVSIM v2+ builds on <a href="https://github.com/autonomousvision/navsim">NAVSIM</a>. All numbers on this page are read from the paper.</p>
+  <p>Camera images and LiDAR on this page are from nuPlan or derived from it (synthetic night, synthetic LiDAR) and are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.
+    The NAVSIM v2+ logo is adapted from the NAVSIM logo (<a href="https://github.com/autonomousvision/navsim">NAVSIM</a>, <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>).</p>
 </footer>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="static/data.js"></script>
